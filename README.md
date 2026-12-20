@@ -68,7 +68,7 @@ The plugin is based on [Aliucord/plugins-template](https://github.com/Aliucord/p
    ```bash
    cp NewUI.kt plugins/NewUI/src/main/kotlin/com/aliucord/plugins/NewUI.kt
    ```
-4. Fill in `plugins/NewUI/build.gradle.kts`: `description`, `version` and the author (by default it says `yournamehere` – change it).
+4. Fill in `description` and `version` in `plugins/NewUI/build.gradle.kts`, and the `// TODO` placeholders in `plugins/build.gradle.kts` (package name, author, repository URL) – by default they say `yournamehere`.
 5. Build:
    ```bash
    ./gradlew :plugins:NewUI:make
@@ -220,7 +220,7 @@ Then install it as described in "Installation (prebuilt file)".
 At the top of the `NewUI` class there are flags:
 
 ```kotlin
-private val DEBUG = true          // error toasts + copy the log to the clipboard
+private val DEBUG = false         // true = error toasts + copy the log to the clipboard
 private val AMOLED = true         // black theme across the whole UI
 private val USER_CARD = true      // bottom user card instead of the tab bar
 private val ACTIVE_BOXES = true   // active-friends tiles
@@ -256,13 +256,13 @@ If something doesn't work or gets in your way, switch the relevant flag off and 
 |---|---|
 | The look didn't change | Fully close Aliucord (not just toggle the plugin) and start it again. Make sure the installed `NewUI.zip` is the fresh one. |
 | `BUILD FAILED` | Paste the lines starting with `e:` – they point to the file and line of the error. |
-| The bottom card is empty | Wait a few seconds after opening the DM screen. With `DEBUG = true` the error is copied to the clipboard – paste it into an issue. |
-| The bottom card doesn't react to taps | Check the Discord version (it must be 126.21). In debug mode the error with the `zakladki` key is copied to the clipboard. |
+| The bottom card is empty | Wait a few seconds after opening the DM screen. If it stays empty, set `DEBUG = true` in `NewUI.kt`, rebuild and reproduce it – the error is then copied to the clipboard; paste it into an issue. |
+| The bottom card doesn't react to taps | Check the Discord version (it must be 126.21). With `DEBUG = true` the error with the `zakladki` key is copied to the clipboard. |
 | The app feels slower | Set `AMOLED = false` – this is the most invasive feature. |
 
 ### Reporting bugs
 
-With `DEBUG = true`, every new error is appended to the log and **copied to the clipboard** (with a short message in a toast). Paste the clipboard contents into your issue together with a screenshot. (Some error keys are in Polish, e.g. `zakladki` = tabs, `ikony-serwerow` = server icons.)
+Set `DEBUG = true` in `NewUI.kt` and rebuild (it is off by default). From then on, every new error is appended to the log and **copied to the clipboard** (with a short message in a toast). Paste the clipboard contents into your issue together with a screenshot. (Some error keys are in Polish, e.g. `zakladki` = tabs, `ikony-serwerow` = server icons.)
 
 ---
 
@@ -271,7 +271,7 @@ With `DEBUG = true`, every new error is appended to the log and **copied to the 
 - The plugin **does not read your token** and does not send any data anywhere.
 - The only network address in the code is `cdn.discordapp.com` – the avatar of your own account is loaded from there (the same host the app itself uses).
 - Your name and avatar are read live from the account of whoever uses the plugin. There is no hardcoded personal data or identifiers in the code.
-- The release version writes nothing to the clipboard or to files. The debug version copies an error log to the clipboard (class names and fragments of stack traces).
+- With the default `DEBUG = false` the plugin writes nothing to the clipboard or to files. With `DEBUG = true` it copies an error log to the clipboard (class names and fragments of stack traces).
 - **Keep in mind:** every Aliucord plugin has full access to the app, including your token. Only install plugins whose code you can review – ideally build this one from source.
 
 ---
@@ -281,7 +281,7 @@ With `DEBUG = true`, every new error is appended to the log and **copied to the 
 - Don't call Kotlin standard-library functions that have default arguments without passing them explicitly (e.g. `Regex.find(s, 0)` instead of `find(s)`). Discord's bundled library shadows the standard one and drops the default values, which ends in a compile error.
 - When reading data from Discord objects, look things up by type and structure, not by name – names are obfuscated.
 - Every step that can fail should be wrapped in `try/catch` and report through `reportOnce(...)`, so a broken piece doesn't take the whole app down.
-- To find the real view ids, you can temporarily dump the view tree (the `describeView` function in the debug code) and inspect the ids it prints.
+- To find the real view ids, you can temporarily call `describeView(view, 0, sb)` on a view and pass the result to `recordInfo("tag", sb.toString())` – with `DEBUG = true` it is copied to the clipboard – and inspect the ids it prints.
 
 ---
 
