@@ -1,7 +1,5 @@
 # NewUI – the new Discord look for Aliucord
 
-🇵🇱 [Wersja polska](README.pl.md)
-
 ![NewUI – before and after](screenshots/preview.png)
 
 A plugin for [Aliucord](https://github.com/Aliucord/Aliucord) that restyles the old Discord client (126.21) to look like the new mobile interface: an AMOLED black theme, a new messages header, active-friends tiles, and a floating user card instead of the tab bar.
@@ -80,11 +78,6 @@ The plugin is based on [Aliucord/plugins-template](https://github.com/Aliucord/p
 You need **JDK 21** and the Android SDK (`platforms;android-36`, `build-tools;35.0.0`).
 
 > Copy `NewUI.zip` only after the build ends with `BUILD SUCCESSFUL`. If the build fails, the old file stays in the output folder and it is easy to install an outdated version by mistake.
-
-### Which file to use
-
-- **`NewUI.kt`** – development version: toasts with errors and the error log copied to the clipboard.
-- **`NewUI_release.kt`** – version for sharing: no toasts, no clipboard, no file writing. Save it as `NewUI.kt` in the plugin folder.
 
 ### Building in Termux (on the phone)
 
@@ -216,8 +209,10 @@ With `DEBUG = true`, every new error is appended to the log and **copied to the 
 
 ## License
 
-Add a `LICENSE` file of your choice (e.g. MIT or GPLv3). Without one, copyright applies by default and nobody else has the right to use the code.
+GPL 3.0
 
 ## Credits
 
 - [Aliucord](https://github.com/Aliucord/Aliucord) and [plugins-template](https://github.com/Aliucord/plugins-template) – the foundation and tooling.
+- K4r0linqa (mental support XD)
+- Sylvyrv (beta tester)
