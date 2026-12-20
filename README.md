@@ -1,6 +1,6 @@
 # NewUI – the new Discord look for Aliucord
 
-![NewUI – before and after](screenshots/preview.png)
+![NewUI – before and after](preview.png)
 
 A plugin for [Aliucord](https://github.com/Aliucord/Aliucord) that restyles the old Discord client (126.21) to look like the new mobile interface: an AMOLED black theme, a new messages header, active-friends tiles, and a floating user card instead of the tab bar.
 
