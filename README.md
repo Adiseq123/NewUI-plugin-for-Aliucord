@@ -79,6 +79,49 @@ You need **JDK 21** and the Android SDK (`platforms;android-36`, `build-tools;35
 
 > Copy `NewUI.zip` only after the build ends with `BUILD SUCCESSFUL`. If the build fails, the old file stays in the output folder and it is easy to install an outdated version by mistake.
 
+### Building on a computer (Windows / macOS / Linux)
+
+This is the route the template officially supports. It asks for a computer with at least 8 GB of RAM (16 GB is recommended on Windows).
+
+1. Install **Git**, **JDK 21 or newer** (e.g. [Temurin](https://adoptium.net/temurin)) and, if you want an IDE, **Android Studio** (the template recommends it over VS Code).
+2. Clone the template and add the plugin – the same as in "Common steps" above. On Windows (PowerShell) the equivalent of steps 2–3 is:
+   ```powershell
+   Copy-Item -Recurse plugins\MyFirstKotlinPlugin plugins\NewUI
+   Remove-Item -Recurse -Force plugins\NewUI\src\main\kotlin, plugins\NewUI\src\main\java -ErrorAction SilentlyContinue
+   New-Item -ItemType Directory -Force plugins\NewUI\src\main\kotlin\com\aliucord\plugins
+   Copy-Item NewUI.kt plugins\NewUI\src\main\kotlin\com\aliucord\plugins\NewUI.kt
+   ```
+3. Fill in the placeholders marked `// TODO` in `plugins/build.gradle.kts` (package name, your name and user ID, repository URL) in addition to `description` and `version` in `plugins/NewUI/build.gradle.kts`.
+4. Make sure Gradle can find the Android SDK:
+   - **With Android Studio:** open the cloned project and let it sync. It sets the SDK location and offers to install missing components.
+   - **Without Android Studio:** install the Android command-line tools, run `sdkmanager --licenses`, and put `sdk.dir=/path/to/android-sdk` in `local.properties` (or set the `ANDROID_HOME` environment variable). Once the licenses are accepted, Gradle downloads `platforms;android-36` and `build-tools;35.0.0` on its own.
+5. Build:
+   ```bash
+   # Linux / macOS
+   ./gradlew :plugins:NewUI:make
+
+   # Windows (PowerShell or cmd)
+   .\gradlew.bat :plugins:NewUI:make
+   ```
+   Output: `plugins/NewUI/builds/outputs/NewUI.zip`. (The `builds` folder is hidden in Android Studio's project tree by default.)
+6. Get it onto the phone, either by copying the file to `Aliucord/plugins/` over USB or with `adb`:
+   ```bash
+   adb push plugins/NewUI/builds/outputs/NewUI.zip /sdcard/Aliucord/plugins/
+   ```
+
+#### Deploying straight to a connected device
+
+The template can install the plugin for you:
+
+1. Connect your phone with USB debugging enabled (or start an x86_64 Android emulator) and authorize the computer when the prompt appears.
+2. Run:
+   ```bash
+   ./gradlew :plugins:NewUI:deployWithAdb
+   ```
+   In Android Studio you can instead enable *Settings → Experimental → "Configure all Gradle tasks during Gradle sync"*, sync the project, and start `deployWithAdb` for the plugin from the Gradle tool window.
+
+> The template recommends testing on a **separate Discord account**, not your main one.
+
 ### Building in Termux (on the phone)
 
 The template officially does not support building on a phone, but it works with a few workarounds.
@@ -134,6 +177,41 @@ The first build takes several minutes (it downloads dependencies); later builds 
 ### Building with GitHub Actions
 
 The template ships with a ready-made workflow. After you push the plugin to a repository, Actions builds `NewUI.zip` and publishes it to the `builds` branch. This is the easiest route if you don't want to set up a local environment.
+
+#### Setting it up
+
+The workflows live in the template (`.github/workflows/`), so your repository has to be a plugins monorepo created from it – a repository that only contains `NewUI.kt` will not build anything.
+
+1. Open [Aliucord/plugins-template](https://github.com/Aliucord/plugins-template) → **Use this template** → *Create a new repository*, and tick **Include all branches**. This brings along the `builds` branch that the deploy workflow needs. (If you forgot, create an empty `builds` branch yourself: `git checkout --orphan builds`, `git rm -rf .`, `git commit --allow-empty -m "init builds"`, `git push -u origin builds`.)
+2. Clone the new repository and add the plugin as in "Common steps" (so it ends up in `plugins/NewUI/`). Delete the example plugins (`plugins/MyFirstKotlinPlugin`, `plugins/MyFirstJavaPlugin`) if you don't want them built.
+3. Fill in the `// TODO` placeholders in `plugins/build.gradle.kts`. To have the zip published to the `builds` branch, set `deploy.set(true)` in `plugins/NewUI/build.gradle.kts`.
+4. *Optional, faster builds:* generate a key with `openssl rand -base64 16` and add it as a repository secret named `GRADLE_CACHE_ENCRYPTION_KEY` (*Settings → Secrets and variables → Actions*).
+5. Commit and push to `main`.
+
+#### What runs when
+
+| Workflow | Runs on | Result |
+|---|---|---|
+| **Build** | a push to any branch except `main`, pull requests, or a manual run | Builds all plugins and attaches them to the run as the `plugins` artifact. |
+| **Deploy** | a push to `main`, or a manual run | Builds all plugins and pushes the zips plus `updater.json` to the `builds` branch. |
+| **Validate Gradle Wrapper** | changes to the Gradle wrapper files | Security check of the wrapper. |
+
+You can start any of them by hand: *Actions* tab → pick the workflow → **Run workflow**.
+
+#### Getting the built file
+
+- From a run: *Actions* tab → open the run → **Artifacts** → `plugins`. GitHub wraps it in one more zip, so unzip it to get `NewUI.zip`.
+- After a Deploy run, straight from the `builds` branch:
+  `https://raw.githubusercontent.com/<your-user>/<your-repo>/builds/NewUI.zip`
+
+Then install it as described in "Installation (prebuilt file)".
+
+#### Notes
+
+- The Deploy workflow checks out the `builds` branch, so it fails if that branch doesn't exist.
+- Both build workflows have a 10-minute timeout.
+- If the upload step fails with "No files were found", the path in `.github/workflows/*.yml` doesn't match where Gradle writes the zip. At the time of writing the workflows look in `build/outputs/`, while the template's README documents `builds/outputs/`; change the glob to the folder your build really produces.
+- Getting listed in Aliucord's global plugin repository is a separate review process (described in the template's README). You don't need it to build or use the plugin.
 
 ---
 
