@@ -1192,3 +1192,4 @@ class NewUI : Plugin() {
         patcher.unpatchAll()
     }
 }
+// Adiseq 2026 all rights reserved
