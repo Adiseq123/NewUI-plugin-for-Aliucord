@@ -52,7 +52,7 @@ import java.util.Locale
 @AliucordPlugin
 class NewUI : Plugin() {
 
-    private val DEBUG = false   
+    private val DEBUG = false
     private val AMOLED = true
     private val USER_CARD = true
     private val ACTIVE_BOXES = true
@@ -91,6 +91,7 @@ class NewUI : Plugin() {
     private var overlayHost: ViewGroup? = null
     private var overlayListener: ViewTreeObserver.OnGlobalLayoutListener? = null
     private var tabBar: View? = null
+    private var guildListRef: RecyclerView? = null
     private var lastRefresh = 0L
     private var lastAvatarUrl = ""
     private var activeRow: LinearLayout? = null
@@ -101,6 +102,9 @@ class NewUI : Plugin() {
     private val reported = HashSet<String>()
 
     private fun dp(v: Int) = (v * Resources.getSystem().displayMetrics.density).toInt()
+
+    private fun sdp(v: Int): Int =
+        (dp(v) * maxOf(1f, Resources.getSystem().configuration.fontScale)).toInt()
     private fun id(name: String) = Utils.getResId(name, "id")
 
     private val errorLog = StringBuilder()
@@ -602,6 +606,7 @@ class NewUI : Plugin() {
             background = card(SURFACE, 16)
             setPadding(dp(10), dp(8), dp(16), dp(8))
             minimumWidth = dp(150)
+            minimumHeight = sdp(64)
             setOnClickListener { openConversation(f) }
         }
 
@@ -688,7 +693,7 @@ class NewUI : Plugin() {
             for (f in shown) {
                 row.addView(
                     buildActiveCard(row.context, f),
-                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(64)).apply {
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                         marginEnd = dp(8)
                     }
                 )
@@ -774,6 +779,8 @@ class NewUI : Plugin() {
         val shield = FrameLayout(ctx).apply {
             tag = CARD_TAG
             isClickable = true
+            clipChildren = false
+            clipToPadding = false
         }
 
         val cardView = LinearLayout(ctx).apply {
@@ -781,6 +788,7 @@ class NewUI : Plugin() {
             gravity = Gravity.CENTER_VERTICAL
             background = card(BLACK, 26)
             setPadding(dp(48), 0, dp(6), 0)
+            minimumHeight = sdp(52)
             setOnClickListener { toggleTab("user_settings") }
         }
 
@@ -815,8 +823,12 @@ class NewUI : Plugin() {
 
         shield.addView(
             cardView,
-            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52), Gravity.BOTTOM).apply {
-                setMargins(dp(24), 0, dp(12), dp(16))
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER_VERTICAL
+            ).apply {
+                setMargins(dp(24), 0, dp(12), 0)
             }
         )
 
@@ -827,8 +839,8 @@ class NewUI : Plugin() {
         }
         shield.addView(
             avatar,
-            FrameLayout.LayoutParams(dp(56), dp(56), Gravity.BOTTOM or Gravity.START).apply {
-                setMargins(dp(12), 0, 0, dp(14))
+            FrameLayout.LayoutParams(dp(56), dp(56), Gravity.CENTER_VERTICAL or Gravity.START).apply {
+                setMargins(dp(12), 0, 0, 0)
             }
         )
 
@@ -853,6 +865,41 @@ class NewUI : Plugin() {
         lastAvatarUrl = ""
     }
 
+    private fun syncCard(content: ViewGroup, bar: View, shield: View) {
+        val tabs = bar.findViewById<View>(id("tabs_host_bottom_nav_tabs_container")) ?: bar
+        if (tabs.height <= 0) return
+
+        val loc = IntArray(2)
+        tabs.getLocationInWindow(loc)
+        val cl = IntArray(2)
+        content.getLocationInWindow(cl)
+
+        val h = maxOf(tabs.height, sdp(60))
+        val top = loc[1] - cl[1] - (h - tabs.height) / 2
+        val lp = shield.layoutParams as? FrameLayout.LayoutParams ?: return
+        if (lp.topMargin != top || lp.height != h || lp.gravity != Gravity.TOP) {
+            lp.topMargin = top
+            lp.height = h
+            lp.gravity = Gravity.TOP
+            shield.layoutParams = lp
+        }
+        shield.translationY = 0f
+
+        val cardTop = loc[1] + (tabs.height - sdp(56)) / 2
+        padList(activeList, cardTop)
+        padList(guildListRef, cardTop)
+    }
+
+    private fun padList(list: View?, cardTopInWindow: Int) {
+        if (list == null || !list.isAttachedToWindow || list.height <= 0) return
+        val ll = IntArray(2)
+        list.getLocationInWindow(ll)
+        val p = maxOf(0, ll[1] + list.height - cardTopInWindow) + dp(8)
+        if (list.paddingBottom != p) {
+            list.setPadding(list.paddingLeft, list.paddingTop, list.paddingRight, p)
+        }
+    }
+
     private fun installUserCard(root: View, bar: View) {
         try {
             removeUserCard()
@@ -867,7 +914,7 @@ class NewUI : Plugin() {
                 FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.BOTTOM
+                    Gravity.TOP
                 )
             )
 
@@ -877,14 +924,7 @@ class NewUI : Plugin() {
                 try {
                     val target = if (bar.isShown) View.VISIBLE else View.GONE
                     if (cv.shield.visibility != target) cv.shield.visibility = target
-                    cv.shield.translationY = bar.translationY
-
-                    val h = maxOf(bar.height, dp(76))
-                    val lp = cv.shield.layoutParams
-                    if (lp != null && lp.height != h) {
-                        lp.height = h
-                        cv.shield.layoutParams = lp
-                    }
+                    syncCard(content, bar, cv.shield)
 
                     val now = System.currentTimeMillis()
                     if (now - lastRefresh > 2000) {
@@ -935,7 +975,7 @@ class NewUI : Plugin() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val h = dp(36)
+        val h = sdp(36)
 
         val searchBtn = FrameLayout(ctx).apply {
             background = card(SURFACE, 10)
@@ -1139,6 +1179,7 @@ class NewUI : Plugin() {
                 val root = it.args[0] as View
                 root.setBackgroundColor(BLACK)
                 val list = root.findViewById<RecyclerView>(id("guild_list"))
+                guildListRef = list
                 if (list != null) {
                     if (USER_CARD) {
                         list.clipToPadding = false
@@ -1192,4 +1233,3 @@ class NewUI : Plugin() {
         patcher.unpatchAll()
     }
 }
-// Adiseq 2026 all rights reserved
