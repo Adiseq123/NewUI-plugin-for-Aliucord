@@ -226,7 +226,7 @@ private val USER_CARD = true      // bottom user card instead of the tab bar
 private val ACTIVE_BOXES = true   // active-friends tiles
 ```
 
-If something doesn't work or gets in your way, switch the relevant flag off and rebuild. In `NewUI_release.kt` the `DEBUG` flag is off.
+If something doesn't work or gets in your way, switch the relevant flag off and rebuild. In `NewUI.kt` the `DEBUG` flag is off.
 
 ---
 
