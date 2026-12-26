@@ -15,7 +15,9 @@ A plugin for [Aliucord](https://github.com/Aliucord/Aliucord) that restyles the 
 | **AMOLED across the whole UI** | Dark greys and navy blues (backgrounds, chats, servers, settings, submenus) are turned into black. Works at the app's resource level. |
 | **DM header** | "Messages" + a search button, an "Add friends" pill and a blue "+". The buttons trigger Discord's native actions. |
 | **Active-friends tiles** | A horizontally scrolling row under the header: avatar, name, status (online / idle / do not disturb) and activity (e.g. "Playing …"). Tapping a tile opens the conversation with that person. |
-| **User card at the bottom** | A floating card with your avatar, name and a bell, replacing the tab bar. |
+| **User card at the bottom** | A floating card with your avatar, status indicator, name, server tag and a bell, replacing the tab bar. |
+| **Profile effects** | Your animated profile effect and profile theme colors on the bottom card. No other plugin is required. |
+| **Settings page** | Toggle profile effects, toggle the AMOLED theme and adjust corner roundness. |
 | **DM panel** | A black panel with a border only on the top and left, and only the top-left corner rounded. |
 | **Server icons** | Rounded squares instead of circles (*experimental – see "Known limitations"*). |
 
@@ -29,6 +31,18 @@ A plugin for [Aliucord](https://github.com/Aliucord/Aliucord) that restyles the 
 
 The native tab bar stays in the app but is invisible – it is what actually switches screens, so all tabs keep working.
 
+## Settings
+
+Open *Settings → Plugins → NewUI → Settings*.
+
+| Option | What it does |
+|---|---|
+| **Profile effects** | Shows or hides the profile effect and theme colors on the bottom card. |
+| **AMOLED theme** | Pure black across the whole app. When off, dark grey is used. |
+| **Corner roundness** | 0–100% for the card, DM panel, buttons, tiles and server icons. |
+
+Aliucord asks for a restart after each change.
+
 ---
 
 ## Requirements
@@ -40,7 +54,7 @@ The native tab bar stays in the app but is invisible – it is what actually swi
 
 ## Installation (prebuilt file)
 
-1. Download `NewUI.zip` (from the *Releases* tab, or build it yourself – see below).
+1. Download `NewUI.zip` (from the *Releases* tab, or build it yourself – see below). The latest automatic build is also available straight from the `builds` branch: `https://raw.githubusercontent.com/Adiseq123/NewUI-plugin-for-Aliucord/builds/NewUI.zip`
 2. Copy it to `/sdcard/Aliucord/plugins/`.
 3. **Fully close** Aliucord and open it again.
 4. Enable the plugin in *Settings → Plugins*.
@@ -50,6 +64,8 @@ The native tab bar stays in the app but is invisible – it is what actually swi
 ## Building
 
 The plugin is based on [Aliucord/plugins-template](https://github.com/Aliucord/plugins-template).
+
+> This repository **is** the full plugins-template project with NewUI already in `plugins/NewUI/` (the source is `plugins/NewUI/src/main/kotlin/com/aliucord/plugins/NewUI.kt`). To build it, just clone this repository and run the build command from step 5 below. The steps below also describe how to add the plugin to a fresh copy of the template.
 
 ### Common steps
 
@@ -73,7 +89,7 @@ The plugin is based on [Aliucord/plugins-template](https://github.com/Aliucord/p
    ```bash
    ./gradlew :plugins:NewUI:make
    ```
-   Output: `plugins/NewUI/builds/outputs/NewUI.zip`.
+   Output: `plugins/NewUI/build/outputs/NewUI.zip`.
 
 You need **JDK 21** and the Android SDK (`platforms;android-36`, `build-tools;35.0.0`).
 
@@ -103,10 +119,10 @@ This is the route the template officially supports. It asks for a computer with 
    # Windows (PowerShell or cmd)
    .\gradlew.bat :plugins:NewUI:make
    ```
-   Output: `plugins/NewUI/builds/outputs/NewUI.zip`. (The `builds` folder is hidden in Android Studio's project tree by default.)
+   Output: `plugins/NewUI/build/outputs/NewUI.zip`. (Android Studio hides the `build` folder in the project tree by default.)
 6. Get it onto the phone, either by copying the file to `Aliucord/plugins/` over USB or with `adb`:
    ```bash
-   adb push plugins/NewUI/builds/outputs/NewUI.zip /sdcard/Aliucord/plugins/
+   adb push plugins/NewUI/build/outputs/NewUI.zip /sdcard/Aliucord/plugins/
    ```
 
 #### Deploying straight to a connected device
@@ -143,11 +159,11 @@ The template officially does not support building on a phone, but it works with 
    yes | ~/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses
    ~/android-sdk/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;35.0.0"
    ```
-4. Project configuration (in the `plugins-template` directory):
+4. Project configuration (in the project directory). `local.properties` is git-ignored, and the Termux-specific Gradle setting goes to your user-level `~/.gradle/gradle.properties`, so it never ends up in the repository:
    ```bash
    echo "sdk.dir=$HOME/android-sdk" > local.properties
-   echo "android.aapt2FromMavenOverride=$PREFIX/bin/aapt2" >> gradle.properties
-   echo "org.gradle.jvmargs=-Xmx2g" >> gradle.properties
+   mkdir -p ~/.gradle
+   echo "android.aapt2FromMavenOverride=$PREFIX/bin/aapt2" >> ~/.gradle/gradle.properties
    ```
 5. The SDK tools are built for x86, while the phone is ARM. Zip alignment does not matter for a plugin, so `zipalign` can be replaced with a script that just copies the file:
    ```bash
@@ -169,7 +185,7 @@ The template officially does not support building on a phone, but it works with 
 7. After `BUILD SUCCESSFUL`:
    ```bash
    mkdir -p /sdcard/Aliucord/plugins
-   cp plugins/NewUI/builds/outputs/NewUI.zip /sdcard/Aliucord/plugins/
+   cp plugins/NewUI/build/outputs/NewUI.zip /sdcard/Aliucord/plugins/
    ```
 
 The first build takes several minutes (it downloads dependencies); later builds are faster.
@@ -180,7 +196,7 @@ The template ships with a ready-made workflow. After you push the plugin to a re
 
 #### Setting it up
 
-The workflows live in the template (`.github/workflows/`), so your repository has to be a plugins monorepo created from it – a repository that only contains `NewUI.kt` will not build anything.
+The workflows live in the template (`.github/workflows/`), so your repository has to be a plugins monorepo created from it – a repository that only contains `NewUI.kt` will not build anything. This repository is already set up this way, so every push to `main` publishes a fresh `NewUI.zip` to the `builds` branch.
 
 1. Open [Aliucord/plugins-template](https://github.com/Aliucord/plugins-template) → **Use this template** → *Create a new repository*, and tick **Include all branches**. This brings along the `builds` branch that the deploy workflow needs. (If you forgot, create an empty `builds` branch yourself: `git checkout --orphan builds`, `git rm -rf .`, `git commit --allow-empty -m "init builds"`, `git push -u origin builds`.)
 2. Clone the new repository and add the plugin as in "Common steps" (so it ends up in `plugins/NewUI/`). Delete the example plugins (`plugins/MyFirstKotlinPlugin`, `plugins/MyFirstJavaPlugin`) if you don't want them built.
@@ -210,18 +226,16 @@ Then install it as described in "Installation (prebuilt file)".
 
 - The Deploy workflow checks out the `builds` branch, so it fails if that branch doesn't exist.
 - Both build workflows have a 10-minute timeout.
-- If the upload step fails with "No files were found", the path in `.github/workflows/*.yml` doesn't match where Gradle writes the zip. At the time of writing the workflows look in `build/outputs/`, while the template's README documents `builds/outputs/`; change the glob to the folder your build really produces.
 - Getting listed in Aliucord's global plugin repository is a separate review process (described in the template's README). You don't need it to build or use the plugin.
 
 ---
 
-## Configuration
+## Build-time flags
 
-At the top of the `NewUI` class there are flags:
+The AMOLED theme and profile effects are changed on the settings page. A few other switches are flags at the top of the `NewUI` class:
 
 ```kotlin
 private val DEBUG = false         // true = error toasts + copy the log to the clipboard
-private val AMOLED = true         // black theme across the whole UI
 private val USER_CARD = true      // bottom user card instead of the tab bar
 private val ACTIVE_BOXES = true   // active-friends tiles
 ```
@@ -233,6 +247,7 @@ If something doesn't work or gets in your way, switch the relevant flag off and 
 ## How it works (for the curious)
 
 - **AMOLED:** hooks on the functions that return colors (`TypedArray`, `Resources`, `ColorCompat`, `TypedValue` values). Dark, low-saturation background colors are replaced with black.
+- **Profile effects:** the plugin requests your profile and the effect data from Discord's API using the app's own request helper, downloads the APNG layers and plays them with its own small APNG renderer. Downloaded files are cached in the app's cache folder.
 - **Header:** a custom view added to `app_bar_layout`. The native header stays in the view tree (invisible), and the new buttons call `performClick()` on its views.
 - **Active-friends tiles:** data comes from the rows of the DM list (name, avatar, status-dot color, the "Playing …" caption). In this Discord version the friends' presence stores are empty, so presence can't be read directly. The plugin remembers people it has seen for up to 10 minutes.
 - **User card:** added as an overlay on the screen. The name and avatar are read from the account data, and the tabs are switched by pressing the hidden bar's buttons (`tabs_host_bottom_nav_*_item`).
@@ -244,7 +259,8 @@ If something doesn't work or gets in your way, switch the relevant flag off and 
 
 - **Active-friends tiles** show only friends who are online and have a conversation in the DM list. There is no game icon. If two people share an identical display name, tapping a tile may open the wrong conversation.
 - **Server icons** may stay round – Discord can overwrite the rounding after loading data.
-- **The bottom card** does not show a text status or a server tag badge.
+- **The bottom card** does not show a custom text status. It is small, so only the top strip of a profile effect is visible. Profile frames are not supported.
+- **Profile effects** are shown only on the bottom card, not on profile screens.
 - **The new Discord client** has elements that cannot be recreated with a plugin alone (e.g. the "Wave" button).
 - It only works on the version it was built for. It has not been tested on others.
 
@@ -258,7 +274,8 @@ If something doesn't work or gets in your way, switch the relevant flag off and 
 | `BUILD FAILED` | Paste the lines starting with `e:` – they point to the file and line of the error. |
 | The bottom card is empty | Wait a few seconds after opening the DM screen. If it stays empty, set `DEBUG = true` in `NewUI.kt`, rebuild and reproduce it – the error is then copied to the clipboard; paste it into an issue. |
 | The bottom card doesn't react to taps | Check the Discord version (it must be 126.21). With `DEBUG = true` the error with the `zakladki` key is copied to the clipboard. |
-| The app feels slower | Set `AMOLED = false` – this is the most invasive feature. |
+| The app feels slower | Turn off *AMOLED theme* and *Profile effects* on the settings page. |
+| No profile effect on the card | Check that your account has an effect and that *Profile effects* is on. The first load takes a few seconds. |
 
 ### Reporting bugs
 
@@ -268,10 +285,10 @@ Set `DEBUG = true` in `NewUI.kt` and rebuild (it is off by default). From then o
 
 ## Privacy and security
 
-- The plugin **does not read your token** and does not send any data anywhere.
-- The only network address in the code is `cdn.discordapp.com` – the avatar of your own account is loaded from there (the same host the app itself uses).
-- Your name and avatar are read live from the account of whoever uses the plugin. There is no hardcoded personal data or identifiers in the code.
-- With the default `DEBUG = false` the plugin writes nothing to the clipboard or to files. With `DEBUG = true` it copies an error log to the clipboard (class names and fragments of stack traces).
+- The plugin's code **does not read your token**. Requests to Discord's API are made through Aliucord's request helper, which authorizes them like the app does.
+- Network traffic: your own profile and profile-effect data from Discord's API, and images from Discord's CDN (`cdn.discordapp.com`, `media.discordapp.net`): your avatar, server tag badge and effect files. Nothing is sent to third parties.
+- Your name, avatar, tag and effect are read live from the account of whoever uses the plugin. There is no hardcoded personal data or identifiers in the code.
+- The plugin stores your settings and caches downloaded effect files. With the default `DEBUG = false` it writes nothing to the clipboard. With `DEBUG = true` it copies an error log to the clipboard (class names and fragments of stack traces).
 - **Keep in mind:** every Aliucord plugin has full access to the app, including your token. Only install plugins whose code you can review – ideally build this one from source.
 
 ---
