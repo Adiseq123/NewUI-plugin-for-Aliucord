@@ -1952,7 +1952,7 @@ class NewUISettings(private val settings: SettingsAPI) : SettingsPage() {
         label.setTextColor(Color.WHITE)
         label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         val density = ctx.resources.displayMetrics.density
-        label.setPadding(0, (16 * density).toInt(), 0, (8 * density).toInt())
+        label.setPadding((16 * density).toInt(), (16 * density).toInt(), (16 * density).toInt(), (8 * density).toInt())
         val current = settings.getInt("curve", 100)
         label.text = "Corner roundness: $current%"
         addView(label)

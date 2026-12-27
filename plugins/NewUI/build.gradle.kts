@@ -1,9 +1,12 @@
-version = "1.0.2"
+version = "1.0.3"
 description = "A plugin that backports the new Discord UI to Aliucord"
 
 aliucord {
     changelog.set(
         """
+        # 1.0.3
+        * Fixed settings label alignment
+
         # 1.0.2
         * Added profile effects on the bottom card (no other plugin required)
         * Added profile theme colors on the card
