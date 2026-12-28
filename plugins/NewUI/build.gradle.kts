@@ -1,9 +1,12 @@
-version = "1.0.3"
+version = "1.0.4"
 description = "A plugin that backports the new Discord UI to Aliucord"
 
 aliucord {
     changelog.set(
         """
+        # 1.0.4
+        * Aligned the slider with the switches
+
         # 1.0.3
         * Fixed settings label alignment
 

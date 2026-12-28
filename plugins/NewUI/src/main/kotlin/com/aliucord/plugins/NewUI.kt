@@ -1960,6 +1960,7 @@ class NewUISettings(private val settings: SettingsAPI) : SettingsPage() {
         val seek = SeekBar(ctx)
         seek.max = 100
         seek.progress = current
+        seek.setPadding(seek.paddingLeft, seek.paddingTop, seek.paddingLeft + (10 * density).toInt(), seek.paddingBottom)
         seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
                 label.text = "Corner roundness: $value%"
